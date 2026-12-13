@@ -8,6 +8,7 @@ import { screen } from 'electron'
 
 import { electron } from '../../../shared/eventa'
 import { onAppBeforeQuit, onAppWindowAllClosed } from '../../libs/bootkit/lifecycle'
+import { getCursorScreenPoint } from './cursor-screen-point'
 
 export function createScreenService(params: { context: ReturnType<typeof createContext>['context'], window: BrowserWindow }) {
   // The last position that the renderer received. The renderer keeps it, so a cursor that did not move needs no
@@ -16,7 +17,7 @@ export function createScreenService(params: { context: ReturnType<typeof createC
   const { start, stop } = createRendererLoop({
     window: params.window,
     run: () => {
-      const dipPos = screen.getCursorScreenPoint()
+      const dipPos = getCursorScreenPoint()
       if (sent?.x === dipPos.x && sent?.y === dipPos.y)
         return
       sent = dipPos
@@ -43,5 +44,5 @@ export function createScreenService(params: { context: ReturnType<typeof createC
   defineInvokeHandler(params.context, electron.screen.dipToScreenRect, rect => rect ? screen.dipToScreenRect(params.window, rect) : params.window.getBounds())
   defineInvokeHandler(params.context, electron.screen.screenToDipPoint, point => point ? screen.screenToDipPoint(point) : screen.getCursorScreenPoint())
   defineInvokeHandler(params.context, electron.screen.screenToDipRect, rect => rect ? screen.screenToDipRect(params.window, rect) : params.window.getBounds())
-  defineInvokeHandler(params.context, electron.screen.getCursorScreenPoint, () => screen.getCursorScreenPoint())
+  defineInvokeHandler(params.context, electron.screen.getCursorScreenPoint, () => getCursorScreenPoint())
 }
