@@ -96,12 +96,29 @@ export function createRendererLoop(params: { window: BrowserWindow, run: () => P
     stop()
   }
 
-  params.window.on('hide', stop)
-  params.window.on('show', () => {
+  const resumeLoop = () => {
     if (started) {
       startLoop()
     }
-  })
+  }
+
+  // `isVisible()` can still read false while the window manager maps a restored
+  // window, so these events resume the loop without that check.
+  const resumeLoopAfterRestore = () => {
+    if (started && ensureRendererIsAvailable(params.window, stop)) {
+      start()
+    }
+  }
+
+  params.window.on('hide', stop)
+  params.window.on('show', resumeLoop)
+  // NOTICE:
+  // On Linux X11, a restore after a minimize can emit `restore` without `show`.
+  // A paused loop then leaves a click-through window with a stale cursor.
+  // Source: a Cinnamon desktop on X11, controls and chat lost clicks after a restore.
+  // Removal: when Electron emits `show` for every restore on Linux.
+  params.window.on('restore', resumeLoopAfterRestore)
+  params.window.on('focus', resumeLoopAfterRestore)
 
   if (params.autoStart) {
     startLoop()
