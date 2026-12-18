@@ -53,7 +53,7 @@ import { useControlsIslandStore } from '../stores/controls-island'
 import { useFullscreenStore } from '../stores/fullscreen'
 import { useStageWindowLifecycleStore } from '../stores/stage-window-lifecycle'
 import { artistryToolReferences } from '../stores/tools'
-import { resolveFadeOnHoverInteraction } from '../utils/fade-on-hover'
+import { fadeOnHoverActive, resolveFadeOnHoverInteraction } from '../utils/fade-on-hover'
 import { isStageLoading } from '../utils/stage-loading'
 import { shouldSampleStageTransparency } from '../utils/stage-three-transparency'
 
@@ -129,7 +129,9 @@ function handleStageReset() {
 const modelStore = useModelStore()
 const { sceneMutationLocked, scenePhase } = storeToRefs(modelStore)
 const { stagePaused } = storeToRefs(useStageWindowLifecycleStore())
-const { fadeOnHoverEnabled } = storeToRefs(useControlsIslandStore())
+const { fadeOnHoverEnabled: fadeOnHoverChosen } = storeToRefs(useControlsIslandStore())
+// Auto Hide acts only while the window is pinned on top. The saved choice comes back when the user pins it again.
+const fadeOnHoverEnabled = computed(() => fadeOnHoverActive({ enabled: fadeOnHoverChosen.value, alwaysOnTop: alwaysOnTop.value }))
 const modelSettingsRuntimeOwnerInstanceId = `tamagotchi-main-stage:${Math.random().toString(36).slice(2, 10)}`
 const shouldUseThreeTransparencyHitTest = computed(() => shouldSampleStageTransparency({
   componentState: componentStateStage.value,

@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveFadeOnHoverInteraction } from './fade-on-hover'
+import { fadeOnHoverActive, resolveFadeOnHoverInteraction } from './fade-on-hover'
 
 describe('fade on hover interaction', () => {
+  it('acts only while the window is pinned on top', () => {
+    expect(fadeOnHoverActive({ enabled: true, alwaysOnTop: false })).toBe(false)
+    expect(fadeOnHoverActive({ enabled: true, alwaysOnTop: true })).toBe(true)
+    expect(fadeOnHoverActive({ enabled: false, alwaysOnTop: true })).toBe(false)
+  })
+
   it('lets pointer input reach the underlying app when a visible model fades', () => {
     const interaction = resolveFadeOnHoverInteraction({
       alwaysOnTop: true,

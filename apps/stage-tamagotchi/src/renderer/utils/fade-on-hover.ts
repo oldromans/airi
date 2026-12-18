@@ -1,4 +1,13 @@
 /**
+ * Whether Auto Hide acts. It lets clicks reach the app below the stage, so it acts
+ * only while the window is pinned on top. The saved choice stays, so it comes back
+ * when the user pins the window again.
+ */
+export function fadeOnHoverActive(params: { enabled: boolean, alwaysOnTop: boolean }) {
+  return params.enabled && params.alwaysOnTop
+}
+
+/**
  * Resolves the visual fade and the native click-through state for the stage window.
  *
  * The two are independent decisions. Auto Hide (`enabled`) only chooses whether a

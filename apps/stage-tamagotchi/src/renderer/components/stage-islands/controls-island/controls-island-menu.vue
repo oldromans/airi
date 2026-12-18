@@ -369,7 +369,8 @@ useBackdropSurface(() => characterSurfaceAnchor.value?.closest<HTMLElement>('[ro
     <MenuSwitchItem v-model="keepOnTop" data-testid="controls-island-keep-on-top">
       {{ t('tamagotchi.stage.controls-island.keep-on-top') }}
     </MenuSwitchItem>
-    <MenuSwitchItem v-model="fadeOnHover" data-testid="controls-island-fade-on-hover">
+    <!-- Auto Hide lets clicks through to the app below, so it shows only while the window is pinned on top. -->
+    <MenuSwitchItem v-if="keepOnTop" v-model="fadeOnHover" data-testid="controls-island-fade-on-hover">
       {{ t('tamagotchi.stage.controls-island.fade-on-hover.title') }}
     </MenuSwitchItem>
     <MenuItem @select="centerWindow">
