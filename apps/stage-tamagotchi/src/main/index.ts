@@ -1,5 +1,3 @@
-import type { BrowserWindow } from 'electron'
-
 import type { FullscreenMode, FullscreenSurfaceId } from '../shared/eventa'
 import type { FileLoggerHandle } from './app/file-logger'
 import type { ComputerUseApprovalRequest } from './services/airi/computer-use/requests'
@@ -24,7 +22,7 @@ import { hasSelectedScreenCaptureSource, initScreenCaptureForMain } from '@proj-
 import { onWindowClosed } from '@proj-airi/electron-vueuse/main'
 import { ExtensionHost } from '@proj-airi/plugin-sdk/plugin-host'
 import { getAppDeployment } from '@proj-airi/stage-shared'
-import { app, ipcMain, protocol, session } from 'electron'
+import { app, BrowserWindow, ipcMain, protocol, session } from 'electron'
 import { createLoggLogger, injeca } from 'injeca'
 import { isLinux } from 'std-env'
 
@@ -86,6 +84,7 @@ import { setupNoticeWindowManager } from './windows/notice'
 import { setupOnboardingWindowManager } from './windows/onboarding'
 import { setupSettingsWindowReusableFunc } from './windows/settings'
 import { moveFullscreen } from './windows/shared/fullscreen'
+import { setupSpellingMenu } from './windows/shared/spelling-menu'
 import { setupSpotlightWindowManager } from './windows/spotlight'
 import { setupWidgetsWindowManager } from './windows/widgets'
 import { setupWorkspaceWindowManager } from './windows/workspace'
@@ -632,6 +631,15 @@ app.whenReady().then(async () => {
         context,
         artistryConfig: deps.artistryConfig,
       })
+    },
+  })
+
+  // Electron underlines misspelled words in text fields. This menu lets the user fix them on right-click.
+  injeca.invoke({
+    dependsOn: { i18n },
+    callback: ({ i18n }) => {
+      BrowserWindow.getAllWindows().forEach(window => setupSpellingMenu(window, i18n))
+      app.on('browser-window-created', (_, window) => setupSpellingMenu(window, i18n))
     },
   })
 
